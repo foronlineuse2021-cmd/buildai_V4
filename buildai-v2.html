@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BuildAI — Build Anything with Groq AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #070710;
+  --surface: #0f0f1c;
+  --surface2: #171728;
+  --surface3: #1e1e35;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #eeeeff;
+  --text2: #a0a0c0;
+  --muted: #606080;
+  --v: #7c3aed;
+  --c: #06b6d4;
+  --a: #f59e0b;
+  --g: #10b981;
+  --r: #f43f5e;
+  --grad: linear-gradient(135deg,#7c3aed,#06b6d4);
+  --grad2: linear-gradient(135deg,#f59e0b,#f43f5e);
+  --grad3: linear-gradient(135deg,#10b981,#06b6d4);
+  --rad: 14px;
+  --rad-s: 8px;
+  --rad-xs: 5px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.6;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(124,58,237,0.3);border-radius:2px;}
+
+/* ── PAGES ── */
+.page{display:none;min-height:100vh;}
+.page.active{display:flex;flex-direction:column;}
+
+/* ── BG ORBS ── */
+.orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.15;animation:drift 14s ease-in-out infinite;}
+.o1{width:700px;height:700px;background:#7c3aed;top:-250px;left:-200px;animation-delay:0s;}
+.o2{width:500px;height:500px;background:#06b6d4;bottom:-150px;right:-100px;animation-delay:-5s;}
+.o3{width:400px;height:400px;background:#f59e0b;top:40%;left:35%;animation-delay:-9s;}
+.o4{width:300px;height:300px;background:#f43f5e;bottom:20%;left:10%;animation-delay:-3s;}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(40px,-50px) scale(1.08);}66%{transform:translate(-25px,30px) scale(.93);}};
+
+/* ── GRID TEXTURE ── */
+.grid-texture{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
+  background-size:60px 60px;}
+
+/* ═══════════════════ LANDING PAGE ═══════════════════ */
+#page-landing{position:relative;}
+.land-z{position:relative;z-index:1;}
+
+/* NAV */
+.nav{display:flex;align-items:center;padding:20px 60px;border-bottom:1px solid var(--border);backdrop-filter:blur(20px);background:rgba(7,7,16,.7);position:sticky;top:0;z-index:50;}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.nav-logo-icon{width:36px;height:36px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:17px;}
+.nav-logo-text{font-family:'Syne',sans-serif;font-weight:900;font-size:20px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.nav-links{display:flex;gap:28px;margin-left:44px;}
+.nav-link{color:var(--text2);font-size:14px;font-weight:500;text-decoration:none;transition:color .2s;cursor:pointer;}
+.nav-link:hover{color:var(--text);}
+.nav-actions{display:flex;gap:10px;margin-left:auto;align-items:center;}
+
+/* HERO */
+.hero{padding:100px 60px 80px;text-align:center;max-width:900px;margin:0 auto;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:40px;border:1px solid rgba(124,58,237,.35);background:rgba(124,58,237,.1);font-size:12px;font-weight:600;color:#a78bfa;margin-bottom:28px;animation:fadeUp .6s ease both;}
+.hero-badge-dot{width:6px;height:6px;border-radius:50%;background:#a78bfa;animation:pulse2 1.5s ease-in-out infinite;}
+@keyframes pulse2{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.8);}}
+.hero-title{font-family:'Syne',sans-serif;font-weight:900;font-size:clamp(48px,6vw,80px);line-height:1.05;margin-bottom:24px;animation:fadeUp .7s .1s ease both;}
+.hero-title span{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:19px;color:var(--text2);max-width:580px;margin:0 auto 40px;line-height:1.65;font-weight:300;animation:fadeUp .7s .2s ease both;}
+.hero-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:fadeUp .7s .3s ease both;}
+.hero-note{font-size:12px;color:var(--muted);margin-top:16px;animation:fadeUp .7s .4s ease both;}
+
+/* FEATURE STRIP */
+.feature-strip{display:flex;gap:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;animation:fadeUp .8s .5s ease both;}
+.fs-item{flex:1;padding:20px 24px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;color:var(--text2);border-right:1px solid var(--border);}
+.fs-item:last-child{border-right:none;}
+.fs-icon{font-size:18px;}
+
+/* APP PREVIEW */
+.preview-section{padding:60px;animation:fadeUp .8s .5s ease both;}
+.preview-window{border:1px solid var(--border2);border-radius:var(--rad);overflow:hidden;background:var(--surface);box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 1px rgba(124,58,237,.1);}
+.preview-titlebar{background:var(--surface2);padding:12px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);}
+.tb-dot{width:12px;height:12px;border-radius:50%;}
+.tb-url{flex:1;background:var(--surface3);border-radius:6px;padding:5px 12px;font-size:12px;color:var(--muted);margin:0 12px;font-family:'Courier New',monospace;}
+.preview-body{display:grid;grid-template-columns:200px 1fr 280px;height:400px;}
+.preview-sidebar{border-right:1px solid var(--border);padding:14px;background:var(--surface);}
+.preview-ps-logo{display:flex;align-items:center;gap:7px;margin-bottom:18px;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;}
+.preview-ps-logo span{width:22px;height:22px;border-radius:6px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:10px;}
+.preview-nav-item{padding:7px 10px;border-radius:6px;font-size:12px;color:var(--muted);margin-bottom:2px;cursor:default;}
+.preview-nav-item.a{background:rgba(124,58,237,.15);color:var(--text);border-left:2px solid var(--v);}
+.preview-main{padding:18px;overflow:hidden;}
+.preview-card-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.preview-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.preview-card-num{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;margin-bottom:2px;}
+.preview-card-lbl{font-size:10px;color:var(--muted);}
+.preview-app-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.preview-app{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:11px;}
+.preview-app-name{font-weight:600;margin-bottom:2px;}
+.preview-app-status{color:var(--g);font-size:10px;}
+.preview-ai{border-left:1px solid var(--border);padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:10px;}
+.preview-ai-hdr{font-size:11px;font-weight:700;color:var(--text2);padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;}
+.preview-bubble{background:var(--surface2);border-radius:8px;padding:8px 10px;font-size:11px;line-height:1.5;color:var(--text2);}
+.preview-bubble.user{background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.25);}
+.preview-input{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:11px;color:var(--muted);margin-top:auto;}
+
+/* FEATURES GRID */
+.features-section{padding:60px;}
+.section-eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--v);margin-bottom:12px;}
+.section-title{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(28px,4vw,44px);margin-bottom:14px;line-height:1.1;}
+.section-sub{font-size:17px;color:var(--text2);max-width:480px;font-weight:300;line-height:1.65;}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:50px;}
+.feat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);padding:26px;position:relative;overflow:hidden;transition:all .25s;}
+.feat-card:hover{border-color:rgba(124,58,237,.4);transform:translateY(-4px);box-shadow:0 20px 50px rgba(0,0,0,.4);}
+.feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.feat-card.f1::before{background:var(--grad);}
+.feat-card.f2::before{background:var(--grad2);}
+.feat-card.f3::before{background:var(--grad3);}
+.feat-card.f4::before{background:linear-gradient(90deg,#f59e0b,#7c3aed);}
+.feat-card.f5::before{background:linear-gradient(90deg,#06b6d4,#f43f5e);}
+.feat-card.f6::before{background:linear-gradient(90deg,#10b981,#7c3aed);}
+.feat-icon{font-size:28px;margin-bottom:16px;}
+.feat-name{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:8px;}
+.feat-desc{font-size:13px;color:var(--text2);line-height:1.6;}
+
+/* PRICING */
+.pricing-section{padding:60px;}
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:50px;max-width:900px;}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);padding:28px;position:relative;overflow:hidden;}
+.price-card.popular{border-color:rgba(124,58,237,.5);box-shadow:0 0 40px rgba(124,58,237,.15);}
+.price-card.popular::before{content:'Most Popular';position:absolute;top:16px;right:16px;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--grad);color:#fff;letter-spacing:.06em;text-transform:uppercase;}
+.price-name{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;margin-bottom:4px;}
+.price-amount{font-family:'Syne',sans-serif;font-weight:900;font-size:44px;line-height:1;margin:16px 0 6px;}
+.price-amount sup{font-size:20px;font-weight:600;vertical-align:top;margin-top:8px;}
+.price-period{font-size:13px;color:var(--muted);}
+.price-features{list-style:none;margin:20px 0 24px;display:flex;flex-direction:column;gap:9px;}
+.price-features li{font-size:13px;color:var(--text2);display:flex;align-items:center;gap:8px;}
+.price-features li::before{content:'✓';color:var(--g);font-weight:700;flex-shrink:0;}
+
+/* TESTIMONIALS */
+.testi-section{padding:60px;}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:50px;}
+.testi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);padding:24px;}
+.testi-stars{color:#f59e0b;font-size:13px;margin-bottom:14px;}
+.testi-text{font-size:14px;color:var(--text2);line-height:1.65;margin-bottom:16px;font-style:italic;}
+.testi-author{display:flex;align-items:center;gap:10px;}
+.testi-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;}
+.testi-name{font-size:13px;font-weight:600;}
+.testi-role{font-size:11px;color:var(--muted);}
+
+/* CTA SECTION */
+.cta-section{padding:80px 60px;text-align:center;}
+.cta-box{background:var(--surface);border:1px solid rgba(124,58,237,.3);border-radius:20px;padding:60px;position:relative;overflow:hidden;}
+.cta-box::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(6,182,212,.05));pointer-events:none;}
+
+/* FOOTER */
+.footer{padding:40px 60px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:40px;position:relative;z-index:1;}
+.footer-brand p{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.6;}
+.footer-col-title{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+.footer-link{display:block;font-size:13px;color:var(--text2);text-decoration:none;margin-bottom:8px;transition:color .2s;cursor:pointer;}
+.footer-link:hover{color:var(--text);}
+.footer-bottom{padding:20px 60px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);position:relative;z-index:1;}
+
+/* ═══════════════════ AUTH PAGES ═══════════════════ */
+#page-login,#page-signup{justify-content:center;align-items:center;}
+.auth-container{width:420px;position:relative;z-index:1;}
+.auth-logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:36px;}
+.auth-logo-icon{width:42px;height:42px;border-radius:12px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:20px;}
+.auth-logo-text{font-family:'Syne',sans-serif;font-weight:900;font-size:24px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.auth-card{background:rgba(15,15,28,.9);border:1px solid var(--border2);border-radius:20px;padding:36px;backdrop-filter:blur(20px);box-shadow:0 30px 80px rgba(0,0,0,.5);}
+.auth-title{font-family:'Syne',sans-serif;font-weight:800;font-size:24px;margin-bottom:6px;}
+.auth-sub{font-size:14px;color:var(--text2);margin-bottom:28px;}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:20px 0;font-size:12px;color:var(--muted);}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.social-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px;border-radius:var(--rad-s);border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;margin-bottom:10px;}
+.social-btn:hover{background:var(--surface3);border-color:var(--border2);}
+.form-field{margin-bottom:16px;}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:7px;letter-spacing:.04em;text-transform:uppercase;}
+.form-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rad-s);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:11px 14px;outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--v);}
+.form-input::placeholder{color:var(--muted);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.auth-footer-text{text-align:center;font-size:13px;color:var(--muted);margin-top:20px;}
+.auth-link{color:var(--c);text-decoration:none;cursor:pointer;}
+.auth-link:hover{text-decoration:underline;}
+.form-error{font-size:12px;color:var(--r);margin-top:5px;display:none;}
+.api-key-note{background:rgba(6,182,212,.08);border:1px solid rgba(6,182,212,.2);border-radius:var(--rad-s);padding:12px 14px;font-size:12px;color:var(--c);line-height:1.55;margin-bottom:16px;}
+
+/* ═══════════════════ APP SHELL ═══════════════════ */
+#page-app{flex-direction:row;height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:230px;flex-shrink:0;background:rgba(15,15,28,.95);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;overflow-y:auto;}
+.sb-logo{padding:20px 18px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;cursor:pointer;}
+.sb-logo-icon{width:32px;height:32px;border-radius:9px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.sb-logo-text{font-family:'Syne',sans-serif;font-weight:900;font-size:17px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sb-section{padding:14px 10px 6px;}
+.sb-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:0 8px 8px;}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--rad-s);cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all .15s;position:relative;}
+.sb-item:hover{background:rgba(255,255,255,.04);color:var(--text);}
+.sb-item.active{background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(6,182,212,.08));color:var(--text);border:1px solid rgba(124,58,237,.25);}
+.sb-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:55%;background:var(--grad);border-radius:0 3px 3px 0;}
+.sb-icon{font-size:15px;width:18px;text-align:center;}
+.sb-badge{margin-left:auto;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;background:var(--grad);color:#fff;}
+.sb-badge-new{background:var(--grad3);}
+.sb-footer{margin-top:auto;padding:14px 10px;border-top:1px solid var(--border);}
+.sb-user{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--rad-s);background:rgba(255,255,255,.04);cursor:pointer;transition:background .18s;}
+.sb-user:hover{background:rgba(255,255,255,.07);}
+.sb-avatar{width:30px;height:30px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.sb-uname{font-size:13px;font-weight:600;}
+.sb-uplan{font-size:11px;color:var(--muted);}
+
+/* MAIN */
+.app-main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;z-index:1;}
+.topbar{display:flex;align-items:center;gap:12px;padding:13px 24px;background:rgba(7,7,16,.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);flex-shrink:0;}
+.topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;}
+.topbar-sub{font-size:12px;color:var(--muted);}
+.topbar-actions{display:flex;gap:8px;margin-left:auto;align-items:center;}
+.content{flex:1;overflow-y:auto;padding:24px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--rad-s);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s;text-decoration:none;}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 4px 18px rgba(124,58,237,.35);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 26px rgba(124,58,237,.5);}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);}
+.btn-ghost:hover{background:rgba(255,255,255,.05);color:var(--text);}
+.btn-success{background:rgba(16,185,129,.15);color:var(--g);border:1px solid rgba(16,185,129,.3);}
+.btn-danger{background:rgba(244,63,94,.12);color:var(--r);border:1px solid rgba(244,63,94,.3);}
+.btn-lg{padding:13px 28px;font-size:15px;border-radius:var(--rad);}
+
+/* VIEWS */
+.view{display:none;}
+.view.active{display:block;}
+
+/* TABS */
+.tabs{display:flex;gap:3px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--rad-s);padding:4px;width:fit-content;margin-bottom:22px;}
+.tab{padding:7px 15px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);transition:all .15s;}
+.tab.active{background:var(--surface2);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.tab:hover:not(.active){color:var(--text);}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);padding:18px;position:relative;overflow:hidden;transition:border-color .2s;}
+.stat-card:hover{border-color:rgba(124,58,237,.3);}
+.stat-label{font-size:12px;color:var(--muted);margin-bottom:5px;}
+.stat-value{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;}
+.stat-change{font-size:11px;margin-top:3px;}
+.stat-change.up{color:var(--g);}
+.stat-change.dn{color:var(--r);}
+.stat-change.neu{color:var(--muted);}
+
+/* APPS GRID */
+.apps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+.app-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);overflow:hidden;cursor:pointer;transition:all .25s;position:relative;}
+.app-card:hover{border-color:rgba(124,58,237,.4);transform:translateY(-3px);box-shadow:0 14px 40px rgba(0,0,0,.4);}
+.app-preview{height:130px;display:flex;align-items:center;justify-content:center;font-size:34px;position:relative;}
+.app-preview::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(15,15,28,.9));}
+.app-actions{position:absolute;top:8px;right:8px;display:flex;gap:5px;z-index:2;opacity:0;transition:opacity .2s;}
+.app-card:hover .app-actions{opacity:1;}
+.icon-btn{width:28px;height:28px;border-radius:7px;background:rgba(7,7,16,.85);backdrop-filter:blur(10px);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;transition:all .15s;}
+.icon-btn:hover{background:rgba(124,58,237,.3);border-color:var(--v);}
+.app-body{padding:14px;}
+.app-name{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:3px;}
+.app-desc{font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5;}
+.app-meta{display:flex;align-items:center;gap:8px;}
+.status{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;}
+.status-live{background:rgba(16,185,129,.15);color:var(--g);border:1px solid rgba(16,185,129,.3);}
+.status-draft{background:rgba(245,158,11,.15);color:var(--a);border:1px solid rgba(245,158,11,.3);}
+.app-time{font-size:11px;color:var(--muted);margin-left:auto;}
+.new-app-card{border:2px dashed rgba(124,58,237,.3);border-radius:var(--rad);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:40px;cursor:pointer;transition:all .25s;min-height:230px;color:var(--muted);}
+.new-app-card:hover{border-color:var(--v);background:rgba(124,58,237,.05);color:var(--text);transform:translateY(-3px);}
+
+/* ── EDITOR ── */
+.editor-shell{display:grid;grid-template-columns:200px 1fr 320px;height:calc(100vh - 56px);border:1px solid var(--border);border-radius:var(--rad);overflow:hidden;}
+.file-tree{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;}
+.ft-header{padding:11px 13px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.ft-add{cursor:pointer;color:var(--c);font-size:14px;}
+.ft-item{padding:7px 13px;font-size:12px;cursor:pointer;color:var(--muted);display:flex;align-items:center;gap:7px;transition:all .14s;}
+.ft-item:hover{background:rgba(255,255,255,.03);color:var(--text);}
+.ft-item.active{color:var(--text);background:rgba(124,58,237,.1);border-left:2px solid var(--v);}
+.ft-ext{font-size:9px;padding:1px 5px;border-radius:4px;margin-left:auto;}
+.ext-js{background:rgba(245,158,11,.2);color:var(--a);}
+.ext-css{background:rgba(6,182,212,.2);color:var(--c);}
+.ext-html{background:rgba(244,63,94,.2);color:var(--r);}
+.ext-json{background:rgba(16,185,129,.2);color:var(--g);}
+.code-pane{background:#0a0a12;font-family:'JetBrains Mono','Fira Code','Courier New',monospace;font-size:12.5px;line-height:1.75;padding:18px;overflow:auto;position:relative;}
+.code-pane pre{color:#abb2bf;white-space:pre;}
+.kw{color:#c678dd;}.fn{color:#61afef;}.str{color:#98c379;}.num{color:#d19a66;}.cm{color:#5c6370;font-style:italic;}.tag{color:#e06c75;}.attr{color:#d19a66;}.val{color:#98c379;}
+.code-toolbar{position:absolute;top:10px;right:10px;display:flex;gap:6px;}
+.ct-btn{background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:5px;padding:4px 9px;font-size:11px;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.ct-btn:hover{background:rgba(124,58,237,.3);border-color:var(--v);color:var(--text);}
+
+/* AI PANEL */
+.ai-pane{background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;}
+.ai-header{padding:13px 15px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.ai-title{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;}
+.ai-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--grad);color:#fff;}
+.model-sel{background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:11px;padding:4px 8px;border-radius:6px;cursor:pointer;outline:none;font-family:'DM Sans',sans-serif;margin-left:auto;}
+.api-key-warning{margin:12px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:var(--rad-s);padding:10px 12px;font-size:11px;color:var(--a);line-height:1.55;}
+.api-key-warning input{width:100%;margin-top:8px;background:rgba(0,0,0,.3);border:1px solid rgba(245,158,11,.3);border-radius:5px;color:var(--text);font-size:11px;padding:6px 9px;outline:none;font-family:'Courier New',monospace;}
+.ai-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;}
+.ai-msg{display:flex;gap:8px;}
+.ai-msg-av{width:26px;height:26px;border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.ai-msg-av.claude{background:var(--grad);}
+.ai-msg-av.user{background:rgba(255,255,255,.1);}
+.ai-bubble{background:var(--surface2);border:1px solid var(--border);border-radius:9px;border-top-left-radius:2px;padding:9px 12px;font-size:12px;line-height:1.6;max-width:calc(100% - 36px);}
+.ai-msg.user .ai-bubble{background:rgba(124,58,237,.1);border-color:rgba(124,58,237,.28);border-top-left-radius:9px;border-top-right-radius:2px;margin-left:auto;}
+.ai-msg.user{flex-direction:row-reverse;}
+.ai-model-tag{font-size:10px;color:var(--muted);margin-top:4px;}
+.typing{display:flex;gap:3px;align-items:center;padding:2px 0;}
+.typing span{width:5px;height:5px;border-radius:50%;background:var(--v);animation:bounce 1.2s ease-in-out infinite;}
+.typing span:nth-child(2){animation-delay:.2s;}
+.typing span:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4;}40%{transform:translateY(-5px);opacity:1;}}
+.ai-input-row{padding:12px;border-top:1px solid var(--border);display:flex;gap:7px;align-items:flex-end;}
+.ai-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rad-s);color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;padding:9px 12px;outline:none;resize:none;min-height:38px;max-height:100px;transition:border-color .2s;}
+.ai-input:focus{border-color:var(--v);}
+.ai-input::placeholder{color:var(--muted);}
+.send-btn{width:36px;height:36px;border-radius:8px;background:var(--grad);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;transition:all .2s;box-shadow:0 3px 12px rgba(124,58,237,.4);}
+.send-btn:hover{transform:scale(1.07);box-shadow:0 5px 18px rgba(124,58,237,.6);}
+.send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+/* BACKEND */
+.fn-list{display:flex;flex-direction:column;gap:10px;}
+.fn-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);padding:16px;display:flex;align-items:center;gap:12px;transition:all .2s;cursor:pointer;}
+.fn-card:hover{border-color:rgba(6,182,212,.4);transform:translateX(4px);}
+.fn-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.fn-name{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;}
+.fn-desc{font-size:12px;color:var(--muted);margin-top:1px;}
+.fn-right{margin-left:auto;text-align:right;}
+.method{font-size:10px;font-weight:700;padding:3px 7px;border-radius:4px;}
+.m-get{background:rgba(16,185,129,.2);color:var(--g);}
+.m-post{background:rgba(245,158,11,.2);color:var(--a);}
+.m-del{background:rgba(244,63,94,.2);color:var(--r);}
+.m-cron{background:rgba(124,58,237,.2);color:#a78bfa;}
+.fn-calls{font-size:11px;color:var(--muted);margin-top:4px;}
+
+/* ANALYTICS */
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);padding:20px;}
+.chart-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:4px;}
+.chart-sub{font-size:12px;color:var(--muted);margin-bottom:18px;}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:120px;}
+.bar{flex:1;border-radius:4px 4px 0 0;position:relative;cursor:pointer;transition:opacity .2s;min-width:20px;}
+.bar:hover{opacity:.8;}
+.bar-label{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted);white-space:nowrap;}
+.bar-val{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--text2);white-space:nowrap;}
+.line-chart{height:120px;position:relative;overflow:hidden;}
+.line-chart svg{width:100%;height:100%;}
+.activity-list{display:flex;flex-direction:column;gap:9px;}
+.activity-item{display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface2);border-radius:var(--rad-s);}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.act-text{font-size:13px;flex:1;}
+.act-time{font-size:11px;color:var(--muted);}
+
+/* SETTINGS */
+.settings-layout{display:grid;grid-template-columns:200px 1fr;gap:0;height:calc(100vh - 56px);border:1px solid var(--border);border-radius:var(--rad);overflow:hidden;}
+.settings-nav{background:var(--surface);border-right:1px solid var(--border);padding:14px 10px;}
+.settings-nav-item{padding:9px 12px;border-radius:var(--rad-s);font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);transition:all .15s;margin-bottom:2px;}
+.settings-nav-item:hover{background:rgba(255,255,255,.04);color:var(--text);}
+.settings-nav-item.active{background:rgba(124,58,237,.12);color:var(--text);border-left:2px solid var(--v);}
+.settings-content{padding:28px;overflow-y:auto;}
+.settings-section{margin-bottom:32px;}
+.settings-section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:4px;}
+.settings-section-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.settings-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);padding:20px;margin-bottom:12px;}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+.settings-row:last-child{border-bottom:none;padding-bottom:0;}
+.settings-row-label{font-size:14px;font-weight:500;}
+.settings-row-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.toggle{width:38px;height:22px;border-radius:11px;cursor:pointer;position:relative;flex-shrink:0;transition:background .25s;}
+.toggle.on{background:var(--g);}
+.toggle.off{background:rgba(255,255,255,.15);}
+.toggle-knob{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .25s;}
+.toggle.on .toggle-knob{left:19px;}
+.toggle.off .toggle-knob{left:3px;}
+
+/* DOMAIN */
+.domain-setup{max-width:640px;}
+.domain-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);padding:22px;margin-bottom:14px;}
+.domain-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:4px;}
+.domain-sub{font-size:12px;color:var(--muted);margin-bottom:16px;}
+.input-group{display:flex;gap:9px;}
+.text-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rad-s);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 13px;outline:none;transition:border-color .2s;}
+.text-input:focus{border-color:var(--v);}
+.text-input::placeholder{color:var(--muted);}
+.dns-table{width:100%;border-collapse:collapse;margin-top:12px;}
+.dns-table th{text-align:left;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:7px 11px;border-bottom:1px solid var(--border);}
+.dns-table td{padding:9px 11px;font-size:12px;font-family:'Courier New',monospace;}
+.dns-table tr:not(:last-child) td{border-bottom:1px solid var(--border);}
+
+/* GITHUB */
+.gh-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:820px;}
+.gh-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);padding:18px;}
+.gh-card-hdr{display:flex;align-items:center;gap:9px;margin-bottom:13px;}
+.gh-card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;}
+.commit{padding:9px;background:var(--surface2);border-radius:var(--rad-s);border-left:3px solid var(--v);margin-bottom:7px;}
+.commit-msg{font-size:12px;font-weight:500;margin-bottom:2px;}
+.commit-meta{font-size:10px;color:var(--muted);display:flex;gap:7px;}
+.commit-hash{font-family:'Courier New',monospace;color:var(--c);}
+.branch-item{padding:8px 11px;background:var(--surface2);border-radius:var(--rad-s);display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;}
+.bdot{width:7px;height:7px;border-radius:50%;}
+.bdot-main{background:var(--g);}
+.bdot-feat{background:var(--v);}
+.bdot-fix{background:var(--a);}
+
+/* BETA */
+.beta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;}
+.beta-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);padding:20px;position:relative;overflow:hidden;transition:all .25s;}
+.beta-card:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(0,0,0,.35);}
+.beta-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.bc-v::before{background:var(--grad);}
+.bc-c::before{background:var(--grad3);}
+.bc-o::before{background:var(--grad2);}
+.beta-icon{font-size:26px;margin-bottom:10px;}
+.beta-name{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:5px;}
+.beta-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:14px;}
+.beta-footer{display:flex;align-items:center;justify-content:space-between;}
+.beta-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;}
+.bt-live{background:rgba(16,185,129,.2);color:var(--g);}
+.bt-preview{background:rgba(124,58,237,.2);color:#a78bfa;}
+.bt-soon{background:rgba(245,158,11,.2);color:var(--a);}
+.join-btn{font-size:11px;font-weight:600;padding:5px 11px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;transition:all .18s;font-family:'DM Sans',sans-serif;}
+.join-btn:hover{background:rgba(124,58,237,.2);border-color:var(--v);}
+.join-btn.joined{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.4);color:var(--g);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:28px;width:460px;transform:translateY(20px);transition:transform .25s;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.5);}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-title{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.modal-close{position:absolute;top:14px;right:14px;background:none;border:none;color:var(--muted);font-size:17px;cursor:pointer;}
+.template-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:4px;}
+.tpl-opt{padding:11px;border-radius:var(--rad-s);border:1px solid var(--border);background:var(--surface2);cursor:pointer;text-align:center;transition:all .18s;font-size:11px;color:var(--muted);}
+.tpl-opt:hover{border-color:var(--v);color:var(--text);}
+.tpl-opt.selected{border-color:var(--v);background:rgba(124,58,237,.1);color:var(--text);}
+.tpl-icon{font-size:20px;display:block;margin-bottom:5px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;z-index:300;background:var(--surface);border:1px solid rgba(16,185,129,.35);border-radius:var(--rad-s);padding:11px 16px;display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500;box-shadow:0 8px 28px rgba(0,0,0,.4);transform:translateY(80px);transition:transform .3s;pointer-events:none;}
+.toast.show{transform:translateY(0);}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+select option{background:#1a1a28;}
+</style>
+</head>
+<body>
+
+<div class="orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div></div>
+<div class="grid-texture"></div>
+
+<!-- ═══════════════════════════ LANDING ═══════════════════════════ -->
+<div id="page-landing" class="page active">
+  <nav class="nav land-z">
+    <a class="nav-logo" onclick="void(0)">
+      <div class="nav-logo-icon">⚡</div>
+      <span class="nav-logo-text">BuildAI</span>
+    </a>
+    <div class="nav-links">
+      <span class="nav-link" onclick="scrollToSection('features')">Features</span>
+      <span class="nav-link" onclick="scrollToSection('pricing')">Pricing</span>
+      <span class="nav-link" onclick="scrollToSection('testimonials')">Reviews</span>
+      <span class="nav-link">Docs</span>
+      <span class="nav-link">Blog</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost" onclick="showPage('login')">Log in</button>
+      <button class="btn btn-primary" onclick="showPage('signup')">Start free →</button>
+    </div>
+  </nav>
+
+  <section class="land-z">
+    <div class="hero">
+      <div class="hero-badge"><div class="hero-badge-dot"></div>Powered by Groq — Ultra-fast free AI</div>
+      <h1 class="hero-title">Build any app with<br/><span>AI superpowers</span></h1>
+      <p class="hero-sub">From idea to deployed app in minutes. Describe what you need, and Groq AI writes the code, builds the backend, and ships it live — all from one platform, completely free.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary btn-lg" onclick="showPage('signup')">⚡ Start building free</button>
+        <button class="btn btn-ghost btn-lg" onclick="showPage('app')">View demo →</button>
+      </div>
+      <p class="hero-note">No credit card required · Unlimited apps · Free Groq API</p>
+    </div>
+
+    <div class="feature-strip land-z">
+      <div class="fs-item"><span class="fs-icon">∞</span> Unlimited Apps</div>
+      <div class="fs-item"><span class="fs-icon">🤖</span> Groq AI Built-In</div>
+      <div class="fs-item"><span class="fs-icon">⚡</span> Serverless Backend</div>
+      <div class="fs-item"><span class="fs-icon">🌐</span> Custom Domains</div>
+      <div class="fs-item"><span class="fs-icon">🐙</span> GitHub Sync</div>
+      <div class="fs-item"><span class="fs-icon">🔒</span> Auth & Database</div>
+    </div>
+  </section>
+
+  <!-- APP PREVIEW -->
+  <section class="preview-section land-z">
+    <div class="preview-window">
+      <div class="preview-titlebar">
+        <div class="tb-dot" style="background:#f43f5e;"></div>
+        <div class="tb-dot" style="background:#f59e0b;margin-left:6px;"></div>
+        <div class="tb-dot" style="background:#10b981;margin-left:6px;"></div>
+        <div class="tb-url">buildai.app/dashboard/my-apps</div>
+        <div style="font-size:11px;color:var(--muted);">Live Preview</div>
+      </div>
+      <div class="preview-body">
+        <div class="preview-sidebar">
+          <div class="preview-ps-logo"><span>⚡</span>BuildAI</div>
+          <div class="preview-nav-item a">🗂️ My Apps</div>
+          <div class="preview-nav-item">💻 Editor</div>
+          <div class="preview-nav-item">⚙️ Backend</div>
+          <div class="preview-nav-item">📊 Analytics</div>
+          <div class="preview-nav-item">🌐 Domain</div>
+          <div class="preview-nav-item">🐙 GitHub</div>
+          <div class="preview-nav-item">🔬 Beta</div>
+        </div>
+        <div class="preview-main">
+          <div class="preview-card-row">
+            <div class="preview-card"><div class="preview-card-num" style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">12</div><div class="preview-card-lbl">Total Apps</div></div>
+            <div class="preview-card"><div class="preview-card-num" style="color:var(--c);">8</div><div class="preview-card-lbl">Live</div></div>
+            <div class="preview-card"><div class="preview-card-num" style="color:var(--g);">24k</div><div class="preview-card-lbl">API Calls</div></div>
+          </div>
+          <div class="preview-app-grid">
+            <div class="preview-app"><div class="preview-app-name">🛒 E-Commerce</div><div class="preview-app-status">● Live</div></div>
+            <div class="preview-app"><div class="preview-app-name">💬 AI Chat</div><div class="preview-app-status">● Live</div></div>
+            <div class="preview-app"><div class="preview-app-name">📊 Analytics</div><div class="preview-app-status" style="color:var(--a);">◌ Draft</div></div>
+            <div class="preview-app" style="border:1.5px dashed rgba(124,58,237,.3);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;">+ New App</div>
+          </div>
+        </div>
+        <div class="preview-ai">
+          <div class="preview-ai-hdr">⚡ Groq AI <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:10px;font-weight:800;">FREE</span></div>
+          <div class="preview-bubble">Hi! I'm Groq AI. Describe your app and I'll build it instantly — for free!</div>
+          <div class="preview-bubble user">Build me an e-commerce dashboard with orders and inventory</div>
+          <div class="preview-bubble">Creating your dashboard now! Generating React components, database schema, and API routes at 750 tokens/sec...</div>
+          <div class="preview-input">Ask Groq AI anything about your code...</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="features-section land-z">
+    <div class="section-eyebrow">Why BuildAI</div>
+    <h2 class="section-title">Everything you need,<br/>nothing you don't</h2>
+    <p class="section-sub">BuildAI gives you a full-stack platform with Groq AI baked into every layer — ultra-fast and completely free.</p>
+    <div class="features-grid">
+      <div class="feat-card f1"><div class="feat-icon">⚡</div><div class="feat-name">Free Groq AI Integration</div><div class="feat-desc">Llama 4, DeepSeek R1, Qwen3, and more — all free via Groq's generous API. Lightning-fast at 750+ tokens/second. No credit card needed.</div></div>
+      <div class="feat-card f2"><div class="feat-icon">∞</div><div class="feat-name">Unlimited Apps</div><div class="feat-desc">No cap on the number of apps you can create, deploy, or maintain. Build for clients, side projects, or your entire portfolio.</div></div>
+      <div class="feat-card f3"><div class="feat-icon">⚙️</div><div class="feat-name">Serverless Backend</div><div class="feat-desc">Full backend with database, auth, storage, cron jobs, webhooks, and API routes — all auto-scaled and zero infrastructure to manage.</div></div>
+      <div class="feat-card f4"><div class="feat-icon">💻</div><div class="feat-name">In-App Code Editor</div><div class="feat-desc">A powerful Monaco-style editor with syntax highlighting, file tree, AI autocomplete, and one-click deploy built right in.</div></div>
+      <div class="feat-card f5"><div class="feat-icon">🌐</div><div class="feat-name">Custom Domains</div><div class="feat-desc">Connect any domain with automatic SSL provisioning via Let's Encrypt, global CDN, and instant DNS verification.</div></div>
+      <div class="feat-card f6"><div class="feat-icon">🐙</div><div class="feat-name">GitHub Integration</div><div class="feat-desc">Two-way sync with GitHub. Auto-deploy on push, preview deploys for PRs, branch management, and CI/CD pipelines.</div></div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" class="pricing-section land-z">
+    <div class="section-eyebrow">Pricing</div>
+    <h2 class="section-title">Simple, transparent pricing</h2>
+    <p class="section-sub">Start free. Scale as you grow. No hidden fees.</p>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-name">Starter</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;">For individuals</div>
+        <div class="price-amount"><sup>$</sup>0</div>
+        <div class="price-period">forever free</div>
+        <ul class="price-features">
+          <li>3 apps</li><li>Groq Llama 3.1 8B</li><li>1GB storage</li><li>Community support</li><li>BuildAI subdomain</li>
+        </ul>
+        <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="showPage('signup')">Get started free</button>
+      </div>
+      <div class="price-card popular">
+        <div class="price-name">Pro</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;">For builders</div>
+        <div class="price-amount"><sup>$</sup>29</div>
+        <div class="price-period">per month</div>
+        <ul class="price-features">
+          <li>Unlimited apps</li><li>Groq Llama 4 + DeepSeek R1</li><li>50GB storage</li><li>Custom domains</li><li>GitHub integration</li><li>Beta features access</li><li>Priority support</li>
+        </ul>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="showPage('signup')">Start Pro trial →</button>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Team</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;">For companies</div>
+        <div class="price-amount"><sup>$</sup>99</div>
+        <div class="price-period">per month</div>
+        <ul class="price-features">
+          <li>Everything in Pro</li><li>Up to 10 members</li><li>SSO / SAML</li><li>Audit logs</li><li>SLA guarantee</li><li>Dedicated support</li>
+        </ul>
+        <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="showPage('signup')">Contact sales</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials" class="testi-section land-z">
+    <div class="section-eyebrow">Reviews</div>
+    <h2 class="section-title">Loved by builders</h2>
+    <div class="testi-grid">
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"I shipped a full SaaS product in 3 days that would have taken my team 3 months. The Groq AI integration is genuinely magical — and it's free!"</p><div class="testi-author"><div class="testi-avatar" style="background:linear-gradient(135deg,#7c3aed,#06b6d4);">A</div><div><div class="testi-name">Alex Chen</div><div class="testi-role">Indie Hacker</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"The in-app code editor with Groq AI feels like pair programming with a senior engineer. It fixes bugs before I even notice them."</p><div class="testi-author"><div class="testi-avatar" style="background:linear-gradient(135deg,#f59e0b,#f43f5e);">S</div><div><div class="testi-name">Sarah Kim</div><div class="testi-role">Full-stack Developer</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">"We replaced our entire dev toolchain with BuildAI. Unlimited apps, GitHub sync, custom domains — it does everything."</p><div class="testi-author"><div class="testi-avatar" style="background:linear-gradient(135deg,#10b981,#06b6d4);">M</div><div><div class="testi-name">Marcus Osei</div><div class="testi-role">CTO, Startify</div></div></div></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section land-z">
+    <div class="cta-box">
+      <div class="hero-badge" style="margin-bottom:20px;display:inline-flex;">✨ Join 50,000+ builders</div>
+      <h2 class="section-title" style="margin-bottom:14px;">Ready to build something<br/>amazing?</h2>
+      <p style="font-size:17px;color:var(--text2);margin-bottom:32px;font-weight:300;">Start for free. No credit card required. Ship your first app today.</p>
+      <button class="btn btn-primary btn-lg" onclick="showPage('signup')">⚡ Start building free</button>
+    </div>
+  </section>
+
+  <footer class="footer land-z">
+    <div class="footer-brand">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px;"><div style="width:28px;height:28px;border-radius:8px;background:var(--grad);display:flex;align-items:center;justify-content:center;">⚡</div><span style="font-family:'Syne',sans-serif;font-weight:900;font-size:16px;">BuildAI</span></div>
+      <p>Build anything with Groq AI. The AI-powered app platform for the next generation of developers.</p>
+    </div>
+    <div><div class="footer-col-title">Product</div><span class="footer-link">Features</span><span class="footer-link">Pricing</span><span class="footer-link">Changelog</span><span class="footer-link">Roadmap</span></div>
+    <div><div class="footer-col-title">Resources</div><span class="footer-link">Documentation</span><span class="footer-link">API Reference</span><span class="footer-link">Blog</span><span class="footer-link">Status</span></div>
+    <div><div class="footer-col-title">Company</div><span class="footer-link">About</span><span class="footer-link">Careers</span><span class="footer-link">Privacy</span><span class="footer-link">Terms</span></div>
+  </footer>
+  <div class="footer-bottom land-z"><span>© 2026 BuildAI. All rights reserved.</span><span>Built with ❤️ and Groq</span></div>
+</div>
+
+<!-- ═══════════════════════════ LOGIN ═══════════════════════════ -->
+<div id="page-login" class="page">
+  <div class="auth-container">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">⚡</div>
+      <span class="auth-logo-text">BuildAI</span>
+    </div>
+    <div class="auth-card">
+      <h2 class="auth-title">Welcome back</h2>
+      <p class="auth-sub">Sign in to your BuildAI account</p>
+      <button class="social-btn">🐙 Continue with GitHub</button>
+      <button class="social-btn">🔵 Continue with Google</button>
+      <div class="auth-divider">or continue with email</div>
+      <div class="form-field">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" placeholder="you@example.com" id="login-email"/>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-input" placeholder="••••••••" id="login-password"/>
+        <div class="form-error" id="login-error">Invalid email or password.</div>
+      </div>
+      <div style="text-align:right;margin-bottom:16px;"><span class="auth-link" style="font-size:13px;">Forgot password?</span></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="doLogin()">Sign in →</button>
+      <div class="auth-footer-text">Don't have an account? <span class="auth-link" onclick="showPage('signup')">Sign up free</span></div>
+    </div>
+    <div style="text-align:center;margin-top:20px;"><span class="auth-link" style="font-size:13px;color:var(--muted);" onclick="showPage('landing')">← Back to home</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SIGNUP ═══════════════════════════ -->
+<div id="page-signup" class="page">
+  <div class="auth-container" style="width:460px;">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">⚡</div>
+      <span class="auth-logo-text">BuildAI</span>
+    </div>
+    <div class="auth-card">
+      <h2 class="auth-title">Create your account</h2>
+      <p class="auth-sub">Start building with Groq AI — 100% free</p>
+      <button class="social-btn">🐙 Continue with GitHub</button>
+      <div class="auth-divider">or sign up with email</div>
+      <div class="form-row">
+        <div class="form-field"><label class="form-label">First Name</label><input type="text" class="form-input" placeholder="Alex"/></div>
+        <div class="form-field"><label class="form-label">Last Name</label><input type="text" class="form-input" placeholder="Chen"/></div>
+      </div>
+      <div class="form-field"><label class="form-label">Email</label><input type="email" class="form-input" placeholder="you@example.com"/></div>
+      <div class="form-field"><label class="form-label">Password</label><input type="password" class="form-input" placeholder="At least 8 characters"/></div>
+      <div class="api-key-note">⚡ <strong>Groq API Key</strong> — 100% free, no credit card needed. <a class="auth-link" href="https://console.groq.com/keys" target="_blank">Get yours in 30 seconds here.</a> You can add it later in Settings.</div>
+      <div class="form-field"><label class="form-label">Groq API Key (Free — Optional)</label><input type="password" class="form-input" id="signup-apikey" placeholder="gsk_..."/></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="doSignup()">Create account →</button>
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:12px;">By signing up you agree to our <span class="auth-link">Terms</span> and <span class="auth-link">Privacy Policy</span>.</div>
+      <div class="auth-footer-text">Already have an account? <span class="auth-link" onclick="showPage('login')">Sign in</span></div>
+    </div>
+    <div style="text-align:center;margin-top:20px;"><span class="auth-link" style="font-size:13px;color:var(--muted);" onclick="showPage('landing')">← Back to home</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ APP ═══════════════════════════ -->
+<div id="page-app" class="page">
+  <aside class="sidebar">
+    <div class="sb-logo" onclick="showPage('landing')">
+      <div class="sb-logo-icon">⚡</div>
+      <span class="sb-logo-text">BuildAI</span>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Workspace</div>
+      <div class="sb-item active" onclick="setView('apps',this)"><span class="sb-icon">🗂️</span>My Apps<span class="sb-badge">∞</span></div>
+      <div class="sb-item" onclick="setView('editor',this)"><span class="sb-icon">💻</span>Code Editor</div>
+      <div class="sb-item" onclick="setView('backend',this)"><span class="sb-icon">⚙️</span>Backend</div>
+      <div class="sb-item" onclick="setView('analytics',this)"><span class="sb-icon">📊</span>Analytics</div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Deploy</div>
+      <div class="sb-item" onclick="setView('domain',this)"><span class="sb-icon">🌐</span>Domain</div>
+      <div class="sb-item" onclick="setView('github',this)"><span class="sb-icon">🐙</span>GitHub</div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Account</div>
+      <div class="sb-item" onclick="setView('beta',this)"><span class="sb-icon">🔬</span>Beta<span class="sb-badge sb-badge-new">NEW</span></div>
+      <div class="sb-item" onclick="setView('settings',this)"><span class="sb-icon">⚙️</span>Settings</div>
+    </div>
+    <div class="sb-footer">
+      <div class="sb-user" onclick="doLogout()" title="Click to log out">
+        <div class="sb-avatar">U</div>
+        <div><div class="sb-uname">Your Account</div><div class="sb-uplan">Pro · Unlimited</div></div>
+        <span style="margin-left:auto;font-size:12px;color:var(--muted);" title="Log out">⏻</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="app-main">
+
+    <!-- APPS VIEW -->
+    <div id="view-apps" class="view active">
+      <div class="topbar">
+        <div class="topbar-title">My Apps</div>
+        <div class="topbar-sub">Unlimited · Groq-powered</div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" onclick="showToast('🔄 Deploying all...')">Deploy All</button>
+          <button class="btn btn-primary" onclick="openModal()">+ New App</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-label">Total Apps</div><div class="stat-value" style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">12</div><div class="stat-change up">↑ 3 this month</div></div>
+          <div class="stat-card"><div class="stat-label">Live</div><div class="stat-value" style="color:var(--c);">8</div><div class="stat-change up">↑ All healthy</div></div>
+          <div class="stat-card"><div class="stat-label">API Calls Today</div><div class="stat-value" style="color:var(--a);">24.8k</div><div class="stat-change up">↑ 12%</div></div>
+          <div class="stat-card"><div class="stat-label">AI Tokens Used</div><div class="stat-value" style="color:var(--g);">1.2M</div><div class="stat-change neu">Groq Llama 4</div></div>
+        </div>
+        <div class="tabs">
+          <div class="tab active" onclick="tabSwitch(this)">All</div>
+          <div class="tab" onclick="tabSwitch(this)">Live</div>
+          <div class="tab" onclick="tabSwitch(this)">Drafts</div>
+          <div class="tab" onclick="tabSwitch(this)">Archived</div>
+        </div>
+        <div class="apps-grid">
+          <div class="app-card" onclick="setView('editor',document.querySelector('.sb-item:nth-child(2)'))">
+            <div class="app-preview" style="background:linear-gradient(135deg,#1a0a3a,#0a2040);">🛒</div>
+            <div class="app-actions"><div class="icon-btn">✏️</div><div class="icon-btn">🚀</div><div class="icon-btn" onclick="event.stopPropagation();showToast('🗑️ App deleted')">🗑️</div></div>
+            <div class="app-body"><div class="app-name">E-Commerce Dashboard</div><div class="app-desc">Full-stack store with inventory, orders, and AI-powered analytics.</div><div class="app-meta"><span class="status status-live">● Live</span><span class="app-time">2h ago</span></div></div>
+          </div>
+          <div class="app-card" onclick="setView('editor',document.querySelector('.sb-item:nth-child(2)'))">
+            <div class="app-preview" style="background:linear-gradient(135deg,#0a3020,#0a1a30);">💬</div>
+            <div class="app-actions"><div class="icon-btn">✏️</div><div class="icon-btn">🚀</div><div class="icon-btn" onclick="event.stopPropagation();showToast('🗑️ App deleted')">🗑️</div></div>
+            <div class="app-body"><div class="app-name">AI Chat Support</div><div class="app-desc">Customer support bot with context memory and escalation.</div><div class="app-meta"><span class="status status-live">● Live</span><span class="app-time">1d ago</span></div></div>
+          </div>
+          <div class="app-card" onclick="setView('editor',document.querySelector('.sb-item:nth-child(2)'))">
+            <div class="app-preview" style="background:linear-gradient(135deg,#2a1a00,#1a0a2a);">📊</div>
+            <div class="app-actions"><div class="icon-btn">✏️</div><div class="icon-btn">🚀</div><div class="icon-btn" onclick="event.stopPropagation()">🗑️</div></div>
+            <div class="app-body"><div class="app-name">Analytics Portal</div><div class="app-desc">Real-time visualization with AI-generated insights and reports.</div><div class="app-meta"><span class="status status-draft">◌ Draft</span><span class="app-time">3d ago</span></div></div>
+          </div>
+          <div class="app-card" onclick="setView('editor',document.querySelector('.sb-item:nth-child(2)'))">
+            <div class="app-preview" style="background:linear-gradient(135deg,#0a2030,#200a30);">📝</div>
+            <div class="app-actions"><div class="icon-btn">✏️</div><div class="icon-btn">🚀</div><div class="icon-btn">🗑️</div></div>
+            <div class="app-body"><div class="app-name">CRM System</div><div class="app-desc">Contact management with AI-powered lead scoring.</div><div class="app-meta"><span class="status status-live">● Live</span><span class="app-time">5d ago</span></div></div>
+          </div>
+          <div class="new-app-card" onclick="openModal()">
+            <div style="font-size:26px;">✨</div>
+            <div style="font-size:14px;font-weight:600;">Create New App</div>
+            <div style="font-size:12px;text-align:center;color:var(--muted);">Describe your idea and Groq AI builds it instantly.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDITOR VIEW -->
+    <div id="view-editor" class="view">
+      <div class="topbar">
+        <div class="topbar-title">💻 Code Editor</div>
+        <div class="topbar-sub">E-Commerce Dashboard</div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" onclick="showToast('📋 Link copied!')">Share</button>
+          <button class="btn btn-success" onclick="showToast('✅ Deployed!')">🚀 Deploy</button>
+        </div>
+      </div>
+      <div class="content" style="padding:0;overflow:hidden;">
+        <div class="editor-shell">
+          <div class="file-tree">
+            <div class="ft-header">Files <span class="ft-add" onclick="showToast('📄 New file created!')">+</span></div>
+            <div class="ft-item active" onclick="switchFile(this,'index.js')">📄 index.js <span class="ft-ext ext-js">JS</span></div>
+            <div class="ft-item" onclick="switchFile(this,'styles.css')">🎨 styles.css <span class="ft-ext ext-css">CSS</span></div>
+            <div class="ft-item" onclick="switchFile(this,'index.html')">🌐 index.html <span class="ft-ext ext-html">HTML</span></div>
+            <div class="ft-item" onclick="switchFile(this,'config.json')">⚙️ config.json <span class="ft-ext ext-json">JSON</span></div>
+            <div class="ft-item" onclick="switchFile(this,'api.js')">🔌 api.js <span class="ft-ext ext-js">JS</span></div>
+            <div class="ft-item" onclick="switchFile(this,'auth.js')">🔐 auth.js <span class="ft-ext ext-js">JS</span></div>
+            <div class="ft-item" onclick="switchFile(this,'db.js')">🗄️ db.js <span class="ft-ext ext-js">JS</span></div>
+          </div>
+          <div class="code-pane">
+            <div class="code-toolbar">
+              <div class="ct-btn" onclick="showToast('📋 Copied!')">Copy</div>
+              <div class="ct-btn" onclick="showToast('✅ Formatted!')">Format</div>
+              <div class="ct-btn" onclick="showToast('🚀 Deployed!')">Deploy</div>
+            </div>
+            <pre id="codeContent"><span class="cm">// E-Commerce Dashboard — index.js</span>
+<span class="cm">// Generated by BuildAI · Groq Llama 4</span>
+
+<span class="kw">import</span> <span class="fn">React</span>, { <span class="fn">useState</span>, <span class="fn">useEffect</span> } <span class="kw">from</span> <span class="str">'react'</span>;
+<span class="kw">import</span> { <span class="fn">fetchOrders</span>, <span class="fn">fetchInventory</span> } <span class="kw">from</span> <span class="str">'./api'</span>;
+<span class="kw">import</span> { <span class="fn">useAuth</span> } <span class="kw">from</span> <span class="str">'./auth'</span>;
+<span class="kw">import</span> <span class="str">'./styles.css'</span>;
+
+<span class="kw">export default function</span> <span class="fn">Dashboard</span>() {
+  <span class="kw">const</span> { user } = <span class="fn">useAuth</span>();
+  <span class="kw">const</span> [orders, <span class="fn">setOrders</span>] = <span class="fn">useState</span>([]);
+  <span class="kw">const</span> [inventory, <span class="fn">setInventory</span>] = <span class="fn">useState</span>([]);
+  <span class="kw">const</span> [loading, <span class="fn">setLoading</span>] = <span class="fn">useState</span>(<span class="kw">true</span>);
+
+  <span class="fn">useEffect</span>(() => {
+    <span class="kw">async function</span> <span class="fn">load</span>() {
+      <span class="kw">const</span> [o, i] = <span class="kw">await</span> <span class="fn">Promise.all</span>([
+        <span class="fn">fetchOrders</span>({ limit: <span class="num">50</span> }),
+        <span class="fn">fetchInventory</span>()
+      ]);
+      <span class="fn">setOrders</span>(o);
+      <span class="fn">setInventory</span>(i);
+      <span class="fn">setLoading</span>(<span class="kw">false</span>);
+    }
+    <span class="fn">load</span>();
+  }, []);
+
+  <span class="kw">if</span> (loading) <span class="kw">return</span> &lt;<span class="tag">Spinner</span> /&gt;;
+
+  <span class="kw">return</span> (
+    &lt;<span class="tag">div</span> <span class="attr">className</span>=<span class="val">"dashboard"</span>&gt;
+      &lt;<span class="tag">Header</span> <span class="attr">user</span>={user} /&gt;
+      &lt;<span class="tag">StatsRow</span> <span class="attr">orders</span>={orders} /&gt;
+      &lt;<span class="tag">OrdersTable</span> <span class="attr">orders</span>={orders} /&gt;
+      &lt;<span class="tag">InventoryGrid</span> <span class="attr">items</span>={inventory} /&gt;
+    &lt;/<span class="tag">div</span>&gt;
+  );
+}</pre>
+          </div>
+          <div class="ai-pane">
+            <div class="ai-header">
+              <span class="ai-title">Groq AI</span>
+              <span class="ai-badge">Free</span>
+              <select class="model-sel" id="modelSelect">
+                <option value="llama-3.3-70b-versatile">Llama 3.3 70B</option>
+                <option value="llama3-8b-8192">Llama 3 8B (Fast)</option>
+                <option value="deepseek-r1-distill-llama-70b">DeepSeek R1 70B</option>
+                <option value="gemma2-9b-it">Gemma 2 9B</option>
+              </select>
+            </div>
+            <div class="api-key-warning" id="apiKeySection">
+              ⚡ Add your <strong>free</strong> Groq API key to chat live. Get one at <a href="https://console.groq.com/keys" target="_blank" style="color:var(--c);">console.groq.com/keys</a>
+              <input type="password" id="apiKeyInput" placeholder="gsk_..." oninput="checkApiKey()"/>
+            </div>
+            <div class="ai-messages" id="aiMessages">
+              <div class="ai-msg">
+                <div class="ai-msg-av claude">⚡</div>
+                <div class="ai-bubble">Hi! I'm Groq AI — ultra-fast and free. I can edit your code, add features, fix bugs, or explain anything. What would you like to do?<div class="ai-model-tag">llama-3.3-70b-versatile</div></div>
+              </div>
+            </div>
+            <div class="ai-input-row">
+              <textarea class="ai-input" id="aiInput" placeholder="Ask Groq AI to edit your code..." rows="1"
+                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"
+                oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+              <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BACKEND VIEW -->
+    <div id="view-backend" class="view">
+      <div class="topbar">
+        <div class="topbar-title">⚙️ Backend Functions</div>
+        <div class="topbar-sub">Serverless · Auto-scaled</div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" onclick="showToast('📋 Logs opened')">View Logs</button>
+          <button class="btn btn-primary" onclick="showToast('✅ Function created!')">+ Add Function</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="tabs"><div class="tab active" onclick="tabSwitch(this)">All</div><div class="tab" onclick="tabSwitch(this)">API Routes</div><div class="tab" onclick="tabSwitch(this)">Scheduled</div><div class="tab" onclick="tabSwitch(this)">Webhooks</div></div>
+        <div class="fn-list">
+          <div class="fn-card"><div class="fn-ico" style="background:rgba(6,182,212,.15);">🔌</div><div><div class="fn-name">getProducts</div><div class="fn-desc">Fetch paginated products with filtering, sorting, and Groq AI search</div></div><div class="fn-right"><div class="method m-get">GET</div><div class="fn-calls">84.2k calls</div></div></div>
+          <div class="fn-card"><div class="fn-ico" style="background:rgba(124,58,237,.15);">🗄️</div><div><div class="fn-name">processOrder</div><div class="fn-desc">Handle order creation, payment, inventory, and confirmation email</div></div><div class="fn-right"><div class="method m-post">POST</div><div class="fn-calls">1.2k calls</div></div></div>
+          <div class="fn-card"><div class="fn-ico" style="background:rgba(16,185,129,.15);">🔐</div><div><div class="fn-name">authenticateUser</div><div class="fn-desc">JWT auth with refresh tokens, rate limiting, anomaly detection</div></div><div class="fn-right"><div class="method m-post">POST</div><div class="fn-calls">9.8k calls</div></div></div>
+          <div class="fn-card"><div class="fn-ico" style="background:rgba(245,158,11,.15);">🔗</div><div><div class="fn-name">stripeWebhook</div><div class="fn-desc">Handle Stripe events: charges, disputes, subscriptions, refunds</div></div><div class="fn-right"><div class="method m-post">POST</div><div class="fn-calls">432 calls</div></div></div>
+          <div class="fn-card"><div class="fn-ico" style="background:rgba(244,63,94,.15);">⏰</div><div><div class="fn-name">dailySalesReport</div><div class="fn-desc">AI-written daily sales summaries emailed to stakeholders at 8am</div></div><div class="fn-right"><div class="method m-cron">CRON</div><div class="fn-calls">Once daily</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS VIEW -->
+    <div id="view-analytics" class="view">
+      <div class="topbar">
+        <div class="topbar-title">📊 Analytics</div>
+        <div class="topbar-sub">Last 30 days</div>
+        <div class="topbar-actions">
+          <select class="model-sel">
+            <option>Last 7 days</option><option selected>Last 30 days</option><option>Last 90 days</option>
+          </select>
+          <button class="btn btn-ghost" onclick="showToast('📤 Exported!')">Export</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-label">Page Views</div><div class="stat-value" style="color:var(--v);">482k</div><div class="stat-change up">↑ 23% vs last month</div></div>
+          <div class="stat-card"><div class="stat-label">Unique Users</div><div class="stat-value" style="color:var(--c);">18.4k</div><div class="stat-change up">↑ 11%</div></div>
+          <div class="stat-card"><div class="stat-label">Avg Session</div><div class="stat-value" style="color:var(--a);">4m 22s</div><div class="stat-change dn">↓ 3%</div></div>
+          <div class="stat-card"><div class="stat-label">Error Rate</div><div class="stat-value" style="color:var(--g);">0.04%</div><div class="stat-change up">↑ Excellent</div></div>
+        </div>
+        <div class="analytics-grid">
+          <div class="chart-card">
+            <div class="chart-title">API Requests</div>
+            <div class="chart-sub">Daily call volume across all functions</div>
+            <div class="bar-chart" id="barChart"></div>
+            <div style="height:24px;"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Response Time</div>
+            <div class="chart-sub">Average latency in milliseconds</div>
+            <div class="line-chart">
+              <svg viewBox="0 0 400 120" preserveAspectRatio="none">
+                <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7c3aed" stop-opacity=".3"/><stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/></linearGradient></defs>
+                <path d="M0,80 C30,70 60,40 100,50 C140,60 170,30 210,35 C250,40 280,60 320,45 C360,30 390,55 400,50" fill="none" stroke="#7c3aed" stroke-width="2.5"/>
+                <path d="M0,80 C30,70 60,40 100,50 C140,60 170,30 210,35 C250,40 280,60 320,45 C360,30 390,55 400,50 L400,120 L0,120 Z" fill="url(#lg)"/>
+              </svg>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Recent Activity</div>
+            <div class="chart-sub">Latest events across your apps</div>
+            <div class="activity-list">
+              <div class="activity-item"><div class="act-dot" style="background:var(--g);"></div><div class="act-text">New order #4821 processed successfully</div><div class="act-time">2m ago</div></div>
+              <div class="activity-item"><div class="act-dot" style="background:var(--c);"></div><div class="act-text">Groq AI edited 3 files in E-Commerce app</div><div class="act-time">14m ago</div></div>
+              <div class="activity-item"><div class="act-dot" style="background:var(--v);"></div><div class="act-text">New deployment pushed to production</div><div class="act-time">1h ago</div></div>
+              <div class="activity-item"><div class="act-dot" style="background:var(--a);"></div><div class="act-text">GitHub push: "Add AI search feature"</div><div class="act-time">2h ago</div></div>
+              <div class="activity-item"><div class="act-dot" style="background:var(--r);"></div><div class="act-text">Domain ssl.acme.com SSL auto-renewed</div><div class="act-time">6h ago</div></div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Top Apps by Traffic</div>
+            <div class="chart-sub">Share of total requests</div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>🛒 E-Commerce</span><span style="color:var(--muted);">42%</span></div><div style="height:6px;background:var(--surface2);border-radius:3px;"><div style="width:42%;height:100%;background:var(--grad);border-radius:3px;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>💬 AI Chat</span><span style="color:var(--muted);">28%</span></div><div style="height:6px;background:var(--surface2);border-radius:3px;"><div style="width:28%;height:100%;background:var(--grad2);border-radius:3px;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>📝 CRM</span><span style="color:var(--muted);">18%</span></div><div style="height:6px;background:var(--surface2);border-radius:3px;"><div style="width:18%;height:100%;background:var(--grad3);border-radius:3px;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>📊 Analytics</span><span style="color:var(--muted);">12%</span></div><div style="height:6px;background:var(--surface2);border-radius:3px;"><div style="width:12%;height:100%;background:linear-gradient(90deg,var(--a),var(--r));border-radius:3px;"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOMAIN VIEW -->
+    <div id="view-domain" class="view">
+      <div class="topbar"><div class="topbar-title">🌐 Connect Domain</div><div class="topbar-sub">SSL auto-provisioned · CDN</div><div class="topbar-actions"><button class="btn btn-primary" onclick="showToast('✅ Domain verified!')">Verify Domain</button></div></div>
+      <div class="content"><div class="domain-setup">
+        <div class="domain-card"><div class="domain-title">Your BuildAI Subdomain</div><div class="domain-sub">Your app is live at this free URL.</div><div style="display:flex;align-items:center;gap:10px;padding:11px 13px;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.22);border-radius:var(--rad-s);"><span style="color:var(--g);">✓</span><span style="font-family:'Courier New',monospace;font-size:13px;color:var(--c);">ecommerce-dash.buildai.app</span><button style="background:none;border:none;color:var(--c);font-size:12px;cursor:pointer;" onclick="showToast('📋 URL copied!')">📋</button></div></div>
+        <div class="domain-card"><div class="domain-title">Connect Custom Domain</div><div class="domain-sub">Enter your domain and follow DNS instructions.</div><div class="input-group"><input type="text" class="text-input" placeholder="yourdomain.com" id="domainInput"/><button class="btn btn-primary" onclick="setupDomain()">Connect →</button></div></div>
+        <div class="domain-card" id="dnsCard" style="display:none;"><div class="domain-title">DNS Configuration</div><div class="domain-sub">Add these records to your DNS. May take up to 24h.</div><table class="dns-table"><thead><tr><th>Type</th><th>Name</th><th>Value</th><th></th></tr></thead><tbody><tr><td style="color:var(--a);">A</td><td>@</td><td>76.76.21.21</td><td><button class="ct-btn" onclick="showToast('📋 Copied!')">Copy</button></td></tr><tr><td style="color:var(--a);">CNAME</td><td>www</td><td>cname.buildai.app</td><td><button class="ct-btn" onclick="showToast('📋 Copied!')">Copy</button></td></tr></tbody></table></div>
+        <div class="domain-card"><div class="domain-title">SSL Certificate</div><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:20px;">🔒</span><div><div style="font-size:13px;font-weight:600;color:var(--g);">Auto SSL Active</div><div style="font-size:12px;color:var(--muted);">Renews automatically every 90 days via Let's Encrypt</div></div></div></div>
+      </div></div>
+    </div>
+
+    <!-- GITHUB VIEW -->
+    <div id="view-github" class="view">
+      <div class="topbar"><div class="topbar-title">🐙 GitHub</div><div class="topbar-sub">Connected · Auto-deploy on push</div><div class="topbar-actions"><button class="btn btn-ghost" onclick="showToast('🔄 Syncing...')">Sync</button><button class="btn btn-primary" onclick="showToast('✅ Pushed!')">Push</button></div></div>
+      <div class="content">
+        <div class="tabs"><div class="tab active" onclick="tabSwitch(this)">Overview</div><div class="tab" onclick="tabSwitch(this)">Pull Requests</div><div class="tab" onclick="tabSwitch(this)">Actions</div></div>
+        <div class="gh-grid">
+          <div class="gh-card" style="grid-column:1/-1;display:flex;align-items:center;gap:16px;"><span style="font-size:34px;">🐙</span><div style="flex:1;"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px;">ecommerce-dashboard</div><div style="font-size:12px;color:var(--muted);">github.com/you/ecommerce-dashboard · Public</div></div><div style="display:flex;gap:16px;font-size:12px;color:var(--muted);"><span>⭐ 42</span><span>🍴 8</span><span style="color:var(--g);">● Active</span></div></div>
+          <div class="gh-card"><div class="gh-card-hdr"><span style="font-size:20px;">🕐</span><span class="gh-card-title">Recent Commits</span></div><div class="commit"><div class="commit-msg">Add AI-powered product search</div><div class="commit-meta"><span class="commit-hash">a3f9c12</span><span>2h ago</span></div></div><div class="commit"><div class="commit-msg">Fix order pagination bug</div><div class="commit-meta"><span class="commit-hash">8b21d45</span><span>1d ago</span></div></div><div class="commit" style="border-left-color:var(--c);"><div class="commit-msg">Initial scaffold by BuildAI</div><div class="commit-meta"><span class="commit-hash">1a00001</span><span>1w ago</span></div></div></div>
+          <div class="gh-card"><div class="gh-card-hdr"><span style="font-size:20px;">🌿</span><span class="gh-card-title">Branches</span></div><div class="branch-item"><div class="bdot bdot-main"></div>main<span style="margin-left:auto;font-size:10px;color:var(--muted);">default</span></div><div class="branch-item"><div class="bdot bdot-feat"></div>feat/ai-recommendations</div><div class="branch-item"><div class="bdot bdot-fix"></div>fix/cart-sync-issue</div><button class="btn btn-ghost" style="width:100%;margin-top:10px;justify-content:center;font-size:12px;" onclick="showToast('🌿 Branch created!')">+ New Branch</button></div>
+          <div class="gh-card"><div class="gh-card-hdr"><span style="font-size:20px;">⚡</span><span class="gh-card-title">Auto Deploy</span></div><div style="display:flex;flex-direction:column;gap:10px;"><div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;"><span>Deploy on push to main</span><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div><div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;"><span>Preview on PRs</span><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div><div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;"><span>Run tests before deploy</span><div class="toggle off" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div></div></div>
+          <div class="gh-card"><div class="gh-card-hdr"><span style="font-size:20px;">✅</span><span class="gh-card-title">CI Status</span></div><div style="display:flex;flex-direction:column;gap:8px;font-size:13px;"><div style="display:flex;gap:8px;align-items:center;"><span style="color:var(--g);">✓</span> Build passed<span style="margin-left:auto;font-size:11px;color:var(--muted);">2h ago</span></div><div style="display:flex;gap:8px;align-items:center;"><span style="color:var(--g);">✓</span> Tests (48/48)<span style="margin-left:auto;font-size:11px;color:var(--muted);">2h ago</span></div><div style="display:flex;gap:8px;align-items:center;"><span style="color:var(--g);">✓</span> Deployed<span style="margin-left:auto;font-size:11px;color:var(--muted);">2h ago</span></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BETA VIEW -->
+    <div id="view-beta" class="view">
+      <div class="topbar"><div class="topbar-title">🔬 Beta Features</div><div class="topbar-sub">Early access · Pro plan</div></div>
+      <div class="content">
+        <div style="background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(6,182,212,.07));border:1px solid rgba(124,58,237,.25);border-radius:var(--rad);padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:12px;"><span style="font-size:22px;">🚀</span><div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;">You're a Beta Tester!</div><div style="font-size:12px;color:var(--muted);">You have early access before public launch. Your feedback shapes what we build next.</div></div><button class="btn btn-ghost" style="margin-left:auto;font-size:12px;" onclick="showToast('📬 Feedback sent!')">Send Feedback</button></div>
+        <div class="beta-grid">
+          <div class="beta-card bc-v"><div class="beta-icon">🧠</div><div class="beta-name">Multi-Agent Workflows</div><div class="beta-desc">Orchestrate multiple Groq AI agents collaborating on complex tasks — research, code, test, and deploy in parallel.</div><div class="beta-footer"><span class="beta-tag bt-live">✓ Live</span><button class="join-btn joined">Enrolled</button></div></div>
+          <div class="beta-card bc-c"><div class="beta-icon">🎙️</div><div class="beta-name">Voice-to-App Builder</div><div class="beta-desc">Describe your app out loud. Groq AI builds it in real time using advanced speech understanding and code generation.</div><div class="beta-footer"><span class="beta-tag bt-preview">◉ Preview</span><button class="join-btn" onclick="joinBeta(this)">Join Waitlist</button></div></div>
+          <div class="beta-card bc-o"><div class="beta-icon">📱</div><div class="beta-name">Mobile Export</div><div class="beta-desc">Export as React Native for iOS and Android with one click. Groq AI handles all platform-specific adaptations automatically.</div><div class="beta-footer"><span class="beta-tag bt-soon">⏳ Soon</span><button class="join-btn" onclick="joinBeta(this)">Notify Me</button></div></div>
+          <div class="beta-card bc-v"><div class="beta-icon">🔍</div><div class="beta-name">AI Code Review</div><div class="beta-desc">Groq AI automatically reviews every PR for bugs, security issues, and best practices before it hits production.</div><div class="beta-footer"><span class="beta-tag bt-preview">◉ Preview</span><button class="join-btn" onclick="joinBeta(this)">Join Waitlist</button></div></div>
+          <div class="beta-card bc-c"><div class="beta-icon">🌍</div><div class="beta-name">Auto i18n</div><div class="beta-desc">Groq AI translates your app into 40+ languages and adapts layouts for RTL, cultural conventions, and localization.</div><div class="beta-footer"><span class="beta-tag bt-soon">⏳ Soon</span><button class="join-btn" onclick="joinBeta(this)">Notify Me</button></div></div>
+          <div class="beta-card bc-o"><div class="beta-icon">📊</div><div class="beta-name">AI Analytics Reports</div><div class="beta-desc">Weekly insight reports written by Groq AI with actionable recommendations based on your real user data.</div><div class="beta-footer"><span class="beta-tag bt-live">✓ Live</span><button class="join-btn joined">Enrolled</button></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS VIEW -->
+    <div id="view-settings" class="view">
+      <div class="topbar"><div class="topbar-title">⚙️ Settings</div></div>
+      <div class="content" style="padding:0;overflow:hidden;">
+        <div class="settings-layout">
+          <div class="settings-nav">
+            <div class="settings-nav-item active" onclick="settingsTab(this)">General</div>
+            <div class="settings-nav-item" onclick="settingsTab(this)">AI & Models</div>
+            <div class="settings-nav-item" onclick="settingsTab(this)">Billing</div>
+            <div class="settings-nav-item" onclick="settingsTab(this)">Team</div>
+            <div class="settings-nav-item" onclick="settingsTab(this)">Notifications</div>
+            <div class="settings-nav-item" onclick="settingsTab(this)">Security</div>
+            <div class="settings-nav-item" onclick="settingsTab(this)">API Keys</div>
+          </div>
+          <div class="settings-content">
+            <div class="settings-section">
+              <div class="settings-section-title">General Settings</div>
+              <div class="settings-section-sub">Manage your account and preferences.</div>
+              <div class="settings-card">
+                <div class="settings-row"><div><div class="settings-row-label">Display Name</div><div class="settings-row-sub">Shown in the platform and emails</div></div><input type="text" class="text-input" value="Your Account" style="width:200px;"/></div>
+                <div class="settings-row"><div><div class="settings-row-label">Email</div><div class="settings-row-sub"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="2e57415b5c6e4b434f4742004d4143">[email&#160;protected]</a></div></div><button class="btn btn-ghost" style="font-size:12px;" onclick="showToast('📧 Verification sent!')">Change</button></div>
+                <div class="settings-row"><div><div class="settings-row-label">Timezone</div></div><select class="model-sel" style="font-size:13px;padding:8px 12px;"><option>UTC+2 Cairo</option><option>UTC+0 London</option><option>UTC-5 New York</option></select></div>
+              </div>
+            </div>
+            <div class="settings-section">
+              <div class="settings-section-title">Groq API Key</div>
+              <div class="settings-section-sub">Free forever. Get yours at <a href="https://console.groq.com/keys" target="_blank" style="color:var(--c);">console.groq.com/keys</a> — no credit card required. Stored encrypted, never shared.</div>
+              <div class="settings-card">
+                <div class="settings-row"><div><div class="settings-row-label">API Key</div><div class="settings-row-sub" id="apiKeyStatus">No key saved yet</div></div><button class="btn btn-ghost" style="font-size:12px;" onclick="saveApiKeyFromSettings()">Save Key</button></div>
+                <input type="password" class="text-input" id="settingsApiKey" placeholder="gsk_..." style="width:100%;margin-top:12px;"/>
+              </div>
+            </div>
+            <div class="settings-section">
+              <div class="settings-section-title">Preferences</div>
+              <div class="settings-card">
+                <div class="settings-row"><div><div class="settings-row-label">Dark Mode</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+                <div class="settings-row"><div><div class="settings-row-label">Auto-save code changes</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+                <div class="settings-row"><div><div class="settings-row-label">Deploy on save</div></div><div class="toggle off" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+                <div class="settings-row"><div><div class="settings-row-label">Beta features access</div></div><div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div></div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+              <button class="btn btn-ghost">Discard</button>
+              <button class="btn btn-primary" onclick="showToast('✅ Settings saved!')">Save Changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">Create New App ✨</div>
+    <div class="modal-sub">Choose a template or describe your idea to Groq AI.</div>
+    <div style="margin-bottom:16px;"><label class="form-label">App Name</label><input type="text" class="form-input" placeholder="My Awesome App" style="width:100%;"/></div>
+    <div style="margin-bottom:16px;"><label class="form-label">Start From</label>
+      <div class="template-grid">
+        <div class="tpl-opt selected" onclick="selectTpl(this)"><span class="tpl-icon">🤖</span>AI Prompt</div>
+        <div class="tpl-opt" onclick="selectTpl(this)"><span class="tpl-icon">🛒</span>E-Commerce</div>
+        <div class="tpl-opt" onclick="selectTpl(this)"><span class="tpl-icon">💬</span>Chat App</div>
+        <div class="tpl-opt" onclick="selectTpl(this)"><span class="tpl-icon">📊</span>Dashboard</div>
+        <div class="tpl-opt" onclick="selectTpl(this)"><span class="tpl-icon">🗓️</span>SaaS</div>
+        <div class="tpl-opt" onclick="selectTpl(this)"><span class="tpl-icon">📝</span>Blog</div>
+      </div>
+    </div>
+    <div style="margin-bottom:20px;"><label class="form-label">Describe to Groq AI</label><textarea class="form-input" placeholder="e.g. A project management tool with kanban boards, time tracking, and team collaboration..." rows="3" style="width:100%;resize:vertical;"></textarea></div>
+    <div style="display:flex;gap:9px;justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="createApp()">⚡ Build with Groq AI</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toastMsg">Done!</span></div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ── STATE ──
+let groqApiKey = '';
+let chatHistory = [];
+let isStreaming = false;
+
+// ── PAGE NAV ──
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(pg => pg.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  window.scrollTo(0,0);
+}
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth'});
+}
+
+// ── APP VIEW NAV ──
+function setView(v, navEl) {
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(x => x.classList.remove('active'));
+  if(navEl) navEl.classList.add('active');
+  showPage('app');
+}
+
+// ── API KEY ──
+function checkApiKey() {
+  const k = document.getElementById('apiKeyInput').value.trim();
+  if(k.startsWith('gsk_') || k.length > 20) {
+    groqApiKey = k;
+    document.getElementById('apiKeySection').style.display = 'none';
+    addAiMsg('claude', '⚡ Groq API key saved! I\'m connected and ready. Ask me anything about your code!', document.getElementById('modelSelect').value);
+  }
+}
+function saveApiKeyFromSettings() {
+  const k = document.getElementById('settingsApiKey').value.trim();
+  if(k.startsWith('gsk_') || k.length > 20) {
+    groqApiKey = k;
+    document.getElementById('apiKeyStatus').textContent = 'Key saved · gsk_***...';
+    document.getElementById('apiKeySection').style.display = 'none';
+    showToast('⚡ Groq API key saved!');
+  } else {
+    showToast('⚠️ Enter a valid Groq key (gsk_...)');
+  }
+}
+
+// ── REAL GROQ API ──
+async function callGroq(userMessage) {
+  if(!groqApiKey) return null;
+  const model = document.getElementById('modelSelect').value;
+  chatHistory.push({ role: 'user', content: userMessage });
+
+  const systemPrompt = `You are an expert AI coding assistant built into BuildAI, an app builder platform.
+You help users write, edit, debug, and improve their web application code.
+The user is currently editing: index.js — an E-Commerce Dashboard React app.
+Current code context: React dashboard with fetchOrders, fetchInventory, useAuth hooks.
+Keep responses concise and practical. When suggesting code changes, show the specific code.
+Don't use markdown headers. Keep it conversational but precise.`;
+
+  try {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${groqApiKey}`
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 1024,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          ...chatHistory
+        ]
+      })
+    });
+    const data = await response.json();
+    if(data.error) throw new Error(data.error.message);
+    const reply = data.choices[0].message.content;
+    chatHistory.push({ role: 'assistant', content: reply });
+    return { text: reply, model };
+  } catch(e) {
+    return { text: '⚠️ Error: ' + e.message, model: 'error' };
+  }
+}
+
+// ── CHAT ──
+function addAiMsg(role, text, model) {
+  const container = document.getElementById('aiMessages');
+  const div = document.createElement('div');
+  div.className = 'ai-msg' + (role === 'user' ? ' user' : '');
+  const avClass = role === 'claude' ? 'claude' : 'user';
+  const avContent = role === 'claude' ? '⚡' : 'U';
+  const modelTag = role === 'claude' && model ? `<div class="ai-model-tag">${model}</div>` : '';
+  div.innerHTML = `<div class="ai-msg-av ${avClass}">${avContent}</div><div class="ai-bubble">${text}${modelTag}</div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+async function sendMessage() {
+  const input = document.getElementById('aiInput');
+  const msg = input.value.trim();
+  if(!msg || isStreaming) return;
+
+  addAiMsg('user', msg, null);
+  input.value = ''; input.style.height = 'auto';
+
+  const container = document.getElementById('aiMessages');
+  const typingDiv = document.createElement('div');
+  typingDiv.className = 'ai-msg';
+  typingDiv.innerHTML = `<div class="ai-msg-av claude">⚡</div><div class="ai-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  container.appendChild(typingDiv);
+  container.scrollTop = container.scrollHeight;
+
+  const sendBtn = document.getElementById('sendBtn');
+  sendBtn.disabled = true; isStreaming = true;
+
+  if(groqApiKey) {
+    const result = await callGroq(msg);
+    typingDiv.remove();
+    if(result) addAiMsg('claude', result.text.replace(/\n/g,'<br/>'), result.model);
+  } else {
+    // Demo mode
+    await new Promise(r => setTimeout(r, 900));
+    typingDiv.remove();
+    const demos = [
+      "I've analyzed your dashboard code. The `useEffect` hook looks good, but I'd recommend adding an `AbortController` to cancel the fetch if the component unmounts:\n\n`const controller = new AbortController();\nfetch(url, { signal: controller.signal })`",
+      "Found the bug! The `loading` state isn't reset on error. Add a `finally` block:\n\n`} finally { setLoading(false); }`\n\nThis ensures the spinner disappears even if the API call fails.",
+      "To add pagination, use `useState` for the page number and pass it to `fetchOrders({ limit: 20, page })`. Add your Groq API key above for live code generation!",
+      "Great idea! I'd create a `useInventory` hook that polls your backend every 30s. Add your free Groq key at console.groq.com/keys to get live AI responses ⚡",
+    ];
+    const model = document.getElementById('modelSelect').value;
+    addAiMsg('claude', demos[Math.floor(Math.random()*demos.length)].replace(/\n/g,'<br/>'), model + ' · demo (add Groq key for live)');
+  }
+
+  sendBtn.disabled = false; isStreaming = false;
+}
+
+// ── FILE SWITCHER ──
+const fileCodes = {
+  'styles.css': `<span class="cm">/* E-Commerce Dashboard — styles.css */</span>\n\n<span class="tag">:root</span> {\n  <span class="attr">--primary</span>: <span class="str">#7c3aed</span>;\n  <span class="attr">--bg</span>: <span class="str">#0a0a0f</span>;\n}\n\n<span class="tag">.dashboard</span> {\n  <span class="attr">display</span>: <span class="str">grid</span>;\n  <span class="attr">grid-template-columns</span>: <span class="str">240px 1fr</span>;\n  <span class="attr">min-height</span>: <span class="str">100vh</span>;\n}`,
+  'index.html': `<span class="tag">&lt;!DOCTYPE html&gt;</span>\n<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="val">"en"</span><span class="tag">&gt;</span>\n<span class="tag">&lt;head&gt;</span>\n  <span class="tag">&lt;title&gt;</span>Dashboard<span class="tag">&lt;/title&gt;</span>\n<span class="tag">&lt;/head&gt;</span>\n<span class="tag">&lt;body&gt;</span>\n  <span class="tag">&lt;div</span> <span class="attr">id</span>=<span class="val">"root"</span><span class="tag">&gt;&lt;/div&gt;</span>\n<span class="tag">&lt;/body&gt;</span>\n<span class="tag">&lt;/html&gt;</span>`,
+  'config.json': `{\n  <span class="attr">"name"</span>: <span class="str">"ecommerce-dashboard"</span>,\n  <span class="attr">"ai_model"</span>: <span class="str">"llama-3.3-70b-versatile"</span>,\n  <span class="attr">"features"</span>: [<span class="str">"auth"</span>, <span class="str">"db"</span>, <span class="str">"storage"</span>]\n}`,
+  'api.js': `<span class="kw">import</span> <span class="fn">Groq</span> <span class="kw">from</span> <span class="str">'groq-sdk'</span>;\n\n<span class="kw">const</span> client = <span class="kw">new</span> <span class="fn">Groq</span>({ apiKey: process.env.<span class="fn">GROQ_API_KEY</span> });\n\n<span class="kw">export async function</span> <span class="fn">fetchOrders</span>({ limit = <span class="num">20</span> }) {\n  <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">\`/api/orders?limit=\${limit}\`</span>);\n  <span class="kw">return</span> res.<span class="fn">json</span>();\n}`,
+  'auth.js': `<span class="kw">import</span> { <span class="fn">useState</span>, <span class="fn">useEffect</span> } <span class="kw">from</span> <span class="str">'react'</span>;\n\n<span class="kw">export function</span> <span class="fn">useAuth</span>() {\n  <span class="kw">const</span> [user, <span class="fn">setUser</span>] = <span class="fn">useState</span>(<span class="kw">null</span>);\n  <span class="kw">return</span> { user };\n}`,
+  'db.js': `<span class="kw">import</span> { <span class="fn">createClient</span> } <span class="kw">from</span> <span class="str">'@supabase/supabase-js'</span>;\n\n<span class="kw">export const</span> db = <span class="fn">createClient</span>(\n  process.env.<span class="fn">SUPABASE_URL</span>,\n  process.env.<span class="fn">SUPABASE_KEY</span>\n);`,
+};
+const defaultCode = document.getElementById('codeContent').innerHTML;
+function switchFile(el, name) {
+  document.querySelectorAll('.ft-item').forEach(f => f.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('codeContent').innerHTML = fileCodes[name] || defaultCode;
+}
+
+// ── LOGIN ──
+// ── AUTH STATE ──
+const API = 'http://localhost:3001/api';
+let currentUser = null;
+
+function saveTokens(access, refresh) {
+  localStorage.setItem('buildai_access', access);
+  localStorage.setItem('buildai_refresh', refresh);
+}
+function getAccessToken() { return localStorage.getItem('buildai_access'); }
+function getRefreshToken() { return localStorage.getItem('buildai_refresh'); }
+function clearTokens() { localStorage.removeItem('buildai_access'); localStorage.removeItem('buildai_refresh'); }
+
+async function apiFetch(path, options = {}) {
+  const token = getAccessToken();
+  const res = await fetch(`${API}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {})
+    }
+  });
+  // Auto-refresh on 401 TOKEN_EXPIRED
+  if (res.status === 401) {
+    const data = await res.json();
+    if (data.code === 'TOKEN_EXPIRED') {
+      const refreshed = await fetch(`${API}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: getRefreshToken() })
+      });
+      if (refreshed.ok) {
+        const { accessToken } = await refreshed.json();
+        localStorage.setItem('buildai_access', accessToken);
+        // Retry original request
+        return apiFetch(path, options);
+      } else {
+        clearTokens(); showPage('login'); return null;
+      }
+    }
+  }
+  return res;
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-password').value;
+  const err   = document.getElementById('login-error');
+  if (!email || !pass) { err.style.display = 'block'; err.textContent = 'Please fill in all fields.'; return; }
+  err.style.display = 'none';
+
+  try {
+    const res  = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pass })
+    });
+    const data = await res.json();
+    if (!res.ok) { err.style.display = 'block'; err.textContent = data.error || 'Login failed.'; return; }
+
+    saveTokens(data.accessToken, data.refreshToken);
+    currentUser = data.user;
+    document.querySelector('.sb-uname').textContent = data.user.name;
+    document.querySelector('.sb-uplan').textContent = `${data.user.plan} · Unlimited`;
+    showToast('✅ Welcome back, ' + data.user.name + '!');
+    setTimeout(() => showPage('app'), 400);
+  } catch (e) {
+    err.style.display = 'block';
+    err.textContent = 'Cannot connect to server. Is the backend running?';
+  }
+}
+
+async function doSignup() {
+  const name  = (document.querySelector('#page-signup input[placeholder="Alex"]')?.value || '').trim();
+  const lname = (document.querySelector('#page-signup input[placeholder="Chen"]')?.value || '').trim();
+  const email = (document.querySelector('#page-signup input[type="email"]')?.value || '').trim();
+  const pass  = (document.querySelector('#page-signup input[placeholder="At least 8 characters"]')?.value || '');
+  const apiKey = document.getElementById('signup-apikey').value.trim();
+  const fullName = `${name} ${lname}`.trim() || 'User';
+
+  try {
+    const res  = await fetch(`${API}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: fullName, email, password: pass, groq_api_key: apiKey || null })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      const msg = data.errors ? data.errors.join(', ') : (data.error || 'Registration failed.');
+      showToast('⚠️ ' + msg); return;
+    }
+
+    saveTokens(data.accessToken, data.refreshToken);
+    currentUser = data.user;
+    if (apiKey.startsWith('gsk_') || apiKey.length > 20) {
+      groqApiKey = apiKey;
+      document.getElementById('apiKeySection').style.display = 'none';
+    }
+    document.querySelector('.sb-uname').textContent = data.user.name;
+    document.querySelector('.sb-uplan').textContent = `${data.user.plan} · Unlimited`;
+    showToast('🎉 Account created! Welcome to BuildAI!');
+    setTimeout(() => showPage('app'), 400);
+  } catch (e) {
+    showToast('⚠️ Cannot connect to server. Is the backend running?');
+  }
+}
+
+async function doLogout() {
+  try {
+    await apiFetch('/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken: getRefreshToken() }) });
+  } catch (_) {}
+  clearTokens(); currentUser = null;
+  showToast('👋 Logged out'); setTimeout(() => showPage('landing'), 400);
+}
+
+// Auto-login if tokens exist
+(async function autoLogin() {
+  const token = getAccessToken();
+  if (!token) return;
+  try {
+    const res = await apiFetch('/auth/me');
+    if (res && res.ok) {
+      currentUser = await res.json();
+      document.querySelector('.sb-uname').textContent = currentUser.name;
+      document.querySelector('.sb-uplan').textContent = `${currentUser.plan} · Unlimited`;
+      if (currentUser.hasGroqKey) document.getElementById('apiKeySection').style.display = 'none';
+    } else { clearTokens(); }
+  } catch (_) { clearTokens(); }
+})();
+
+// ── MISC ──
+function tabSwitch(el) { el.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
+function toggleSwitch(el) { el.classList.toggle('on'); el.classList.toggle('off'); }
+function settingsTab(el) { el.parentElement.querySelectorAll('.settings-nav-item').forEach(x=>x.classList.remove('active')); el.classList.add('active'); }
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function selectTpl(el) { document.querySelectorAll('.tpl-opt').forEach(t=>t.classList.remove('selected')); el.classList.add('selected'); }
+function createApp() { closeModal(); showToast('⚡ Groq AI is building your app...'); setTimeout(()=>setView('editor',document.querySelector('.sb-item:nth-child(2)')),800); }
+function setupDomain() { const d=document.getElementById('domainInput').value.trim(); if(!d){showToast('⚠️ Enter a domain');return;} document.getElementById('dnsCard').style.display='block'; showToast('🌐 DNS records generated!'); }
+function joinBeta(btn) { btn.textContent='Enrolled ✓'; btn.classList.add('joined'); showToast('🔬 Waitlist joined!'); }
+document.getElementById('modal').addEventListener('click', e=>{ if(e.target===e.currentTarget)closeModal(); });
+
+let toastTimer;
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── BAR CHART ──
+const bars=[{l:'Mon',v:18},{l:'Tue',v:24},{l:'Wed',v:20},{l:'Thu',v:32},{l:'Fri',v:28},{l:'Sat',v:15},{l:'Sun',v:12}];
+const maxV=Math.max(...bars.map(b=>b.v));
+const bc=document.getElementById('barChart');
+if(bc) bars.forEach((b,i)=>{
+  const el=document.createElement('div');
+  el.className='bar';
+  const h=Math.round((b.v/maxV)*100);
+  const colors=['var(--grad)','linear-gradient(180deg,var(--c),#0891b2)','var(--grad3)','var(--grad)','var(--grad2)','var(--grad3)','linear-gradient(180deg,#a78bfa,var(--
